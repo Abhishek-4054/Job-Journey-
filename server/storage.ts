@@ -1,38 +1,46 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import {
+  jobApplications,
+  type CreateJobApplicationRequest,
+  type UpdateJobApplicationRequest,
+  type JobApplication
+} from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getApplications(): Promise<JobApplication[]>;
+  getApplication(id: number): Promise<JobApplication | undefined>;
+  createApplication(app: CreateJobApplicationRequest): Promise<JobApplication>;
+  updateApplication(id: number, updates: UpdateJobApplicationRequest): Promise<JobApplication>;
+  deleteApplication(id: number): Promise<void>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async getApplications(): Promise<JobApplication[]> {
+    return await db.select().from(jobApplications).orderBy(desc(jobApplications.applicationDate));
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getApplication(id: number): Promise<JobApplication | undefined> {
+    const [app] = await db.select().from(jobApplications).where(eq(jobApplications.id, id));
+    return app;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async createApplication(app: CreateJobApplicationRequest): Promise<JobApplication> {
+    const [newApp] = await db.insert(jobApplications).values(app).returning();
+    return newApp;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async updateApplication(id: number, updates: UpdateJobApplicationRequest): Promise<JobApplication> {
+    const [updated] = await db.update(jobApplications)
+      .set(updates)
+      .where(eq(jobApplications.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteApplication(id: number): Promise<void> {
+    await db.delete(jobApplications).where(eq(jobApplications.id, id));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
