@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, date } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, date, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -11,6 +11,12 @@ export const jobApplications = pgTable("job_applications", {
   applicationDate: date("application_date").notNull(),
   status: text("status", { enum: ["Applied", "Interview", "Offer", "Rejected", "On Hold"] }).notNull().default("Applied"),
   notes: text("notes"),
+  salary: text("salary"), // Expected salary or range
+  tags: text("tags").array(), // Urgent, Dream Company, Referral, etc.
+  isFavorite: boolean("is_favorite").default(false),
+  hrContactName: text("hr_contact_name"),
+  hrContactEmail: text("hr_contact_email"),
+  followUpDate: date("follow_up_date"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

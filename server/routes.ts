@@ -14,18 +14,18 @@ export async function registerRoutes(
   });
 
   app.get(api.applications.get.path, async (req, res) => {
-    const app = await storage.getApplication(Number(req.params.id));
-    if (!app) {
+    const application = await storage.getApplication(Number(req.params.id));
+    if (!application) {
       return res.status(404).json({ message: 'Application not found' });
     }
-    res.json(app);
+    res.json(application);
   });
 
   app.post(api.applications.create.path, async (req, res) => {
     try {
       const input = api.applications.create.input.parse(req.body);
-      const app = await storage.createApplication(input);
-      res.status(201).json(app);
+      const application = await storage.createApplication(input);
+      res.status(201).json(application);
     } catch (err) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({
@@ -40,11 +40,11 @@ export async function registerRoutes(
   app.put(api.applications.update.path, async (req, res) => {
     try {
       const input = api.applications.update.input.parse(req.body);
-      const app = await storage.updateApplication(Number(req.params.id), input);
-      if (!app) {
+      const application = await storage.updateApplication(Number(req.params.id), input);
+      if (!application) {
         return res.status(404).json({ message: 'Application not found' });
       }
-      res.json(app);
+      res.json(application);
     } catch (err) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({
@@ -75,31 +75,42 @@ async function seedDatabase() {
     const lastWeek = new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0];
 
     await storage.createApplication({
-      companyName: "Tech Corp",
-      jobTitle: "Senior Frontend Engineer",
+      companyName: "Google",
+      jobTitle: "Senior Software Engineer",
       jobLocation: "Remote",
-      jobLink: "https://techcorp.com/careers/123",
+      jobLink: "https://careers.google.com",
       applicationDate: today,
       status: "Applied",
-      notes: "Referral from Sarah. Looks like a great culture.",
+      salary: "$180k - $220k",
+      tags: ["Dream Company", "High Priority"],
+      isFavorite: true,
+      hrContactName: "John Doe",
+      hrContactEmail: "john.doe@google.com",
+      notes: "Preparation: focus on distributed systems.",
     });
 
     await storage.createApplication({
-      companyName: "Startup Inc",
-      jobTitle: "Full Stack Developer",
-      jobLocation: "Hybrid",
+      companyName: "Vercel",
+      jobTitle: "Frontend Developer",
+      jobLocation: "Remote",
+      jobLink: "https://vercel.com/careers",
       applicationDate: yesterday,
       status: "Interview",
-      notes: "HR Screen scheduled for Friday. Prepare system design questions.",
+      salary: "$150k - $170k",
+      tags: ["Referral", "Urgent"],
+      hrContactName: "Jane Smith",
+      notes: "Next step: Technical interview with the team.",
     });
 
     await storage.createApplication({
-      companyName: "Big Enterprise",
-      jobTitle: "Software Architect",
+      companyName: "Amazon",
+      jobTitle: "Cloud Architect",
       jobLocation: "On-site",
       applicationDate: lastWeek,
-      status: "Rejected",
-      notes: "They were looking for more Java experience.",
+      status: "Offer",
+      salary: "$200k+",
+      tags: ["Offer Received"],
+      notes: "Great benefits package.",
     });
   }
 }
